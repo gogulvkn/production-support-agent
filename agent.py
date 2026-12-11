@@ -79,6 +79,9 @@ def summarize(messages):
 
 
 def run(user_msg, history=None):
+    except groq.RateLimitError:
+            trace["escalated"] = False
+            return {"reply": "We're very busy right now. Please try again in a few minutes.", **trace}
     """history: list of {'role','content'} (strings). Returns reply + trace."""
     trace = {"tool_calls": [], "escalated": False}
     messages = [{"role": "system", "content": SYSTEM}] + (history or []) + [{"role": "user", "content": user_msg}]
