@@ -80,10 +80,6 @@ def summarize(messages):
 BUSY_REPLY = "We're very busy right now. Please try again in a few minutes."
 
 def run(user_msg, history=None):
-    try:
-        return run(user_msg, history)
-    except groq.RateLimitError:
-        return {"reply": BUSY_REPLY, "tool_calls": [], "escalated": False}
     
     """history: list of {'role','content'} (strings). Returns reply + trace."""
     trace = {"tool_calls": [], "escalated": False}
