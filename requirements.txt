@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2
+psycopg2-binary
+groq
+chromadb
+sentence-transformers
+gradio>=6.0
+requests

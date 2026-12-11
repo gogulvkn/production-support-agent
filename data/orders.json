@@ -1,0 +1,7 @@
+{
+  "ORD-1001": {"customer": "Asha", "items": ["X200 Headphones"], "status": "processing", "total": 129.0, "tracking": null, "delivered_days_ago": null},
+  "ORD-1002": {"customer": "Ravi", "items": ["Smart Watch S3"], "status": "shipped", "total": 199.0, "tracking": "TRK-88231", "eta": "2 days", "delivered_days_ago": null},
+  "ORD-1003": {"customer": "Meena", "items": ["Phone Case", "Screen Guard"], "status": "delivered", "total": 24.5, "tracking": "TRK-77120", "delivered_days_ago": 5},
+  "ORD-1004": {"customer": "Karthik", "items": ["Laptop Stand"], "status": "delivered", "total": 59.0, "tracking": "TRK-66019", "delivered_days_ago": 45},
+  "ORD-1005": {"customer": "Divya", "items": ["USB-C Hub"], "status": "cancelled", "total": 39.0, "tracking": null, "delivered_days_ago": null}
+}
