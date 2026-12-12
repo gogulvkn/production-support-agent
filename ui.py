@@ -51,7 +51,7 @@ def act(path):
         return f"Error: {e.__class__.__name__}"
 
 
-with gr.Blocks(title="Support Agent") as demo:
+with gr.Blocks(title="Production AI Support Agent") as demo:
     with gr.Tab("Customer chat"):
         gr.ChatInterface(chat, examples=["Where is my order ORD-1002?", "What's your return policy?",
                                          "I want a refund for ORD-1003, it arrived damaged",
