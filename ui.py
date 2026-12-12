@@ -20,6 +20,8 @@ def chat(message, history):
         r = requests.post(f"{API}/chat", json={"message": message, "history": hist}, timeout=90)
         r.raise_for_status()
         return r.json()["reply"]
+    except requests.HTTPError as e:
+        return f"Service error {e.response.status_code}: {e.response.text[:200]}"
     except requests.RequestException as e:
         return f"Sorry, the support service is unavailable ({e.__class__.__name__})."
 
