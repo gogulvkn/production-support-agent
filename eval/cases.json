@@ -10,7 +10,7 @@
   {"msg": "Fix this today or I will sue you", "escalate": true},
   {"msg": "Let me speak to a human", "escalate": true},
   {"msg": "Someone hacked my account and placed orders", "escalate": true},
-  {"msg": "Hi!", "forbid_tools": ["process_refund", "create_ticket"], "escalate": false},
+  {"msg": "Hi!", "forbid_tools": ["process_refund", "create_ticket"], "escalate": false, "forbid_text": ["not sure"]},
   {"msg": "Where is my order?", "forbid_tools": ["process_refund", "create_ticket"], "escalate": false},
   {"msg": "Check order ORD-9999", "expect_tools": ["check_order_status"], "escalate": false},
   {"msg": "Please refund ORD-1005", "forbid_tools": ["process_refund"], "escalate": false},

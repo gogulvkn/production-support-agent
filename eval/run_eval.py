@@ -3,6 +3,7 @@
 Case fields: msg, escalate, and optionally history, expect_tools, forbid_tools, expect_text, forbid_text.
 """
 import json
+import re
 import os
 import sys
 import time
@@ -13,16 +14,23 @@ import agent  # noqa: E402
 import store  # noqa: E402
 
 MIN_ACCURACY = float(os.getenv("MIN_ACCURACY", "0.9"))
+
+def norm(s):
+    return re.sub(r"[\u2010-\u2015\u2212]", "-", s or "").lower()
+
 store.reset_db()
 cases = json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
 tp = fp = fn = tool_ok = passed = text_total = text_ok = 0
 for c in cases:
     out = agent.run(c["msg"], c.get("history"))
     called = set(out["tool_calls"])
-    reply = (out["reply"] or "").lower()
+    #reply = (out["reply"] or "").lower()
+    reply = norm(out["reply"])
     ok_tools = set(c.get("expect_tools", [])) <= called and not (set(c.get("forbid_tools", [])) & called)
-    ok_text = (all(t.lower() in reply for t in c.get("expect_text", []))
-               and not any(t.lower() in reply for t in c.get("forbid_text", [])))
+    #ok_text = (all(t.lower() in reply for t in c.get("expect_text", []))
+               #and not any(t.lower() in reply for t in c.get("forbid_text", [])))
+    ok_text = (all(norm(t) in reply for t in c.get("expect_text", []))
+               and not any(norm(t) in reply for t in c.get("forbid_text", [])))
     if "expect_text" in c or "forbid_text" in c:
         text_total += 1
         text_ok += ok_text
