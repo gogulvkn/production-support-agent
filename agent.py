@@ -79,7 +79,7 @@ def summarize(messages):
 
 BUSY_REPLY = "We're very busy right now. Please try again in a few minutes."
 
-def run(user_msg, history=None):
+def _run(user_msg, history=None):
     try:
         return _run(user_msg, history)
     except groq.RateLimitError:
