@@ -4,7 +4,7 @@ emoji: 🎧
 sdk: gradio
 sdk_version: 6.0.0
 app_file: app.py
-short_description: FastAPI + DB + tests: production support agent
+short_description: "FastAPI + DB + tests: production support agent"
 license: mit
 ---
 
