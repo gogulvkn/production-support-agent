@@ -14,6 +14,8 @@ FastAPI, PostgreSQL, Docker and GitHub Actions. RAG, tool calling, human-approve
 
 **Live demo:** https://production-support-agent.onrender.com (free plan: the first load after a quiet period takes about a minute)
 **API docs:** https://production-support-agent.onrender.com/docs
+**Demo video:** [Watch the 2-minute demo on YouTube](https://www.youtube.com/watch?v=pZ9xd46sOfs)
+[![Production Support Agent demo](https://img.youtube.com/vi/pZ9xd46sOfs/hqdefault.jpg)](https://www.youtube.com/watch?v=pZ9xd46sOfs)
 
 The [customer support agent](https://github.com/gogulvkn/customer-support-agent) rebuilt as a deployable service: REST API, persistent database, containers, tests and CI. The agent logic (RAG knowledge base, tool calling, human-approved refunds, escalation) comes from the demo project. This repo adds what it takes to run it for real.
 
