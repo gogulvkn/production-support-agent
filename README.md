@@ -1,5 +1,5 @@
 ---
-title: Production AI Support Agent
+title: Production Support Agent
 emoji: 🎧
 sdk: gradio
 sdk_version: 6.0.0
@@ -8,11 +8,14 @@ short_description: "FastAPI + DB + tests: production support agent"
 license: mit
 ---
 
-# Production AI Support Agent: FastAPI, Docker, PostgreSQL
+# Production Support Agent
 
-The [customer support agent](https://github.com/gogulvkn/customer-support-agent) rebuilt as a deployable service: REST API, persistent database, containers, tests and CI.
+FastAPI, PostgreSQL, Docker and GitHub Actions. RAG, tool calling, human-approved refunds and escalation.
 
-The agent logic (RAG knowledge base, tool calling, human-approved refunds, escalation) comes from the demo project. This repo adds what it takes to run it for real.
+**Live demo:** https://production-support-agent.onrender.com (free plan: the first load after a quiet period takes about a minute)
+**API docs:** https://production-support-agent.onrender.com/docs
+
+The [customer support agent](https://github.com/gogulvkn/customer-support-agent) rebuilt as a deployable service: REST API, persistent database, containers, tests and CI. The agent logic (RAG knowledge base, tool calling, human-approved refunds, escalation) comes from the demo project. This repo adds what it takes to run it for real.
 
 ## What's new compared with the demo
 | Demo | Production version |
@@ -30,7 +33,7 @@ The agent logic (RAG knowledge base, tool calling, human-approved refunds, escal
 - **Tool calling:** `search_kb`, `check_order_status`, `create_ticket`, `process_refund`, `escalate_to_human`.
 - **Human-approved refunds:** a refund is validated (delivered, within 30 days) and queued. A human approves or rejects it.
 - **Escalation:** angry, sensitive (legal, fraud, safety, hacked account) or human-requested messages go to a person with a 3-line summary.
-- **Fallbacks:** malformed tool calls are retried once, then handed off. The step limit also ends in a handoff.
+- **Fallbacks:** malformed tool calls are retried once, then handed off. The step limit ends in a handoff. A Groq rate limit returns a polite "we're busy" reply instead of an error.
 
 ## Architecture
 ```
@@ -82,6 +85,12 @@ python ui.py                         # UI on http://localhost:7860
 
 Keep both terminals open while you use the app. Run `deactivate` to leave the environment. Next time, skip `python -m venv venv` and `pip install`, and only run `venv\Scripts\activate`.
 
+Or run the API and the UI together in one process, the way the hosted version does:
+
+```
+python app.py                        # UI at http://localhost:7860, API docs at /docs
+```
+
 Point at Postgres by setting `DATABASE_URL=postgresql+psycopg2://user:pass@host:5432/db`.
 
 ## Run with Docker
@@ -92,13 +101,22 @@ docker compose up --build
 - API: http://localhost:8000/docs
 - UI: http://localhost:7860
 
+## Deploy on Render
+The live demo runs on Render's free plan as a Docker web service.
+1. Push the repo to GitHub.
+2. In Render, create a **Web Service**, connect the repo and choose **Docker**.
+3. Set the Docker command to `python app.py` (serves the UI at `/` and the API at `/chat`, `/docs`).
+4. Add the environment variables `GROQ_API_KEY` and, optionally, `ADMIN_API_KEY` and `DATABASE_URL`.
+
+Free-plan notes: the service sleeps after about 15 minutes without traffic and takes about a minute to wake. Without `DATABASE_URL`, data lives in a local SQLite file that resets on restart. For persistent data, attach a Postgres database and set `DATABASE_URL`.
+
 ## Run on Hugging Face Spaces
-`app.py` runs the API and the UI in one process (the UI is mounted at `/`, the API keeps `/chat`, `/docs`, etc.), so the whole service fits in a free Gradio Space.
+`app.py` runs the API and the UI in one process (the UI is mounted at `/`, the API keeps `/chat`, `/docs`, etc.), so the whole service fits in a Gradio Space.
 1. Create a Gradio Space and push this repo to it.
 2. Add `GROQ_API_KEY` as a Space secret.
 3. Set `sdk_version` in the header above to your Gradio version.
 
-Do not commit large files (demo videos over 10 MB are rejected by Hugging Face). Space storage is ephemeral, so SQLite data resets when the Space restarts. For persistent data use Docker/Postgres or set `DATABASE_URL` to a hosted Postgres.
+Do not commit large files (demo videos over 10 MB are rejected by Hugging Face).
 
 ## Tests and CI
 ```
@@ -124,7 +142,7 @@ python eval/run_eval.py
 | Run | Cases passed | Tool-call accuracy | Reply checks | Escalation precision | Escalation recall |
 |---|---|---|---|---|---|
 | Baseline (26 cases) | 25/26 | 25/26 | n/a | 0.88 | 1.00 |
-| Tuned prompts (33 cases) | 33/33 | 33/33 | 3/3 | 1.00 | 1.00 |
+| Tuned prompts (33 cases) | 33/33 | 33/33 | 4/4 | 1.00 | 1.00 |
 
 ### Bugs the eval found
 | Bug | Fix |
@@ -136,13 +154,12 @@ python eval/run_eval.py
 | Model sent `null` for an optional field and the API rejected the call | Schema allows null; malformed tool calls retry once, then hand off |
 | Agent invented a shipping date and asked for an order ID already given | Prompt: report only tool facts, reuse order IDs from the conversation |
 | Agent offered photo attachments the system does not support | Prompt: after `create_ticket`, give the ticket ID only and never ask for files |
+| Greetings got "I'm not sure what you're looking for" | Prompt: reply to greetings and thanks with one friendly sentence |
+| Reply check failed because the model wrote a non-breaking hyphen in a tracking number | The eval normalises hyphen variants before comparing text |
 
-The last two were caught only after adding reply-text and multi-turn checks. Tool-call accuracy alone had been passing.
+The reply-text and multi-turn bugs were caught only after adding those checks. Tool-call accuracy alone had been passing.
 
 The cases are self-written and were used while tuning prompts, so treat them as regression tests, not a held-out benchmark.
-
-## Deploy
-Any container host works (Render, Railway, Fly.io). Deploy the image as a web service, attach a managed Postgres, and set `DATABASE_URL`, `GROQ_API_KEY` and `ADMIN_API_KEY`. Run the UI as a second service with `API_URL` pointing at the API.
 
 ## Project structure
 ```
@@ -152,7 +169,7 @@ tools.py       tools and JSON schemas
 kb.py          knowledge base retrieval (lazy-loaded)
 store.py       SQLAlchemy models and queries
 ui.py          Gradio client of the API
-app.py         single-process entry point for Hugging Face Spaces
+app.py         single-process entry point (Render and Hugging Face Spaces)
 tests/         pytest suite
 eval/          cases.json and run_eval.py
 data/          knowledge base docs and sample orders
@@ -161,7 +178,7 @@ Dockerfile, docker-compose.yml, .github/workflows/ci.yml
 
 ## Limitations and next steps
 - No authentication for customers; admin protection is a single shared key.
-- The retrieval index is rebuilt in memory at startup (fine for a small KB; use a persistent vector store for large ones).
+- The retrieval index is rebuilt in memory at startup, which is why the first load is slow (fine for a small KB; use a persistent vector store for large ones).
 - Add a `/chat` rate limit, customer notifications on refund approval and a held-out eval set.
 
 ## Stack
