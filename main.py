@@ -9,6 +9,8 @@ from pydantic import BaseModel
 
 import agent
 import store
+import threading
+import kb
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("support")
@@ -17,6 +19,7 @@ log = logging.getLogger("support")
 @asynccontextmanager
 async def lifespan(_):
     store.init_db()
+    threading.Thread(target=kb.warmup, daemon=True).start()  # load the model in the background
     yield
 
 

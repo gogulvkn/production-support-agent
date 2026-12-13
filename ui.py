@@ -17,7 +17,7 @@ def _text(content):
 def chat(message, history):
     hist = [{"role": m["role"], "content": _text(m["content"])} for m in history]
     try:
-        r = requests.post(f"{API}/chat", json={"message": message, "history": hist}, timeout=90)
+        r = requests.post(f"{API}/chat", json={"message": message, "history": hist}, timeout=180)
         r.raise_for_status()
         return r.json()["reply"]
     except requests.HTTPError as e:
